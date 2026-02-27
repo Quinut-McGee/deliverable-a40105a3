@@ -1,0 +1,36 @@
+name: NEAR Contract Size Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  contract-size:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Check contract size
+        uses: your-org/near-contract-size-check@v1
+        id: size-check
+        with:
+          build-command: 'cargo build --target wasm32-unknown-unknown --release'
+          contract-path: 'target/wasm32-unknown-unknown/release/*.wasm'
+          warn-threshold-pct: '80'
+          error-threshold-pct: '100'
+          size-tracking-file: '.near-contract-size.json'
+
+      - name: Report size
+        if: always()
+        run: |
+          echo "Status: ${{ steps.size-check.outputs.status }}"
+          echo "Size: ${{ steps.size-check.outputs.size-human }}"
+          echo "Percentage: ${{ steps.size-check.outputs.percentage }}%"
+          echo "Delta: ${{ steps.size-check.outputs.delta-human }}"

@@ -1,0 +1,52 @@
+name: 'NEAR Contract Size Check'
+description: 'Check NEAR smart contract WASM sizes during CI/CD, warn at configurable thresholds, compare with previous builds, and suggest optimizations.'
+
+branding:
+  icon: 'package'
+  color: 'green'
+
+inputs:
+  contract-path:
+    description: 'Path or glob pattern to WASM file(s)'
+    required: false
+    default: 'target/wasm32-unknown-unknown/release/*.wasm'
+  build-command:
+    description: 'Optional build command to run before checking sizes (e.g., cargo build --target wasm32-unknown-unknown --release)'
+    required: false
+    default: ''
+  max-size:
+    description: 'Maximum allowed contract size in bytes (NEAR protocol limit is 4,194,304)'
+    required: false
+    default: '4194304'
+  warn-threshold-pct:
+    description: 'Percentage of max-size at which to emit warnings (0-100)'
+    required: false
+    default: '80'
+  error-threshold-pct:
+    description: 'Percentage of max-size at which to fail the build (0-100)'
+    required: false
+    default: '100'
+  size-tracking-file:
+    description: 'Path to JSON file for tracking size history and computing deltas'
+    required: false
+    default: '.near-contract-size.json'
+
+outputs:
+  size-bytes:
+    description: 'Contract size in bytes'
+  size-human:
+    description: 'Contract size in human-readable format (e.g., 2.3 MB)'
+  percentage:
+    description: 'Contract size as percentage of max-size'
+  delta-bytes:
+    description: 'Size change in bytes from previous build (negative means smaller)'
+  delta-human:
+    description: 'Size change in human-readable format'
+  status:
+    description: 'Result status: pass, warn, or fail'
+  report-json:
+    description: 'Full report as JSON string'
+
+runs:
+  using: 'node20'
+  main: 'index.js'
